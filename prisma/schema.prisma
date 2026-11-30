@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL_POOLED")
+  directUrl = env("DATABASE_URL")
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  slug     String    @unique
+  products Product[]
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  name        String
+  description String?
+  price       Decimal     @db.Decimal(10, 2)
+  stock       Int         @default(0)
+  imageUrl    String?
+  isActive    Boolean     @default(true)
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  orderItems  OrderItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([categoryId, name])
+}
+
+model Order {
+  id                 String      @id @default(cuid())
+  accessToken        String      @unique @default(cuid())
+  customer           String
+  email              String?
+  phone              String?
+  address            String
+  total              Decimal     @db.Decimal(10, 2)
+  currency           String      @default("ETB")
+  status             String      @default("PENDING")
+  paymentStatus      String      @default("UNPAID")
+  paymentProvider    String?
+  paymentReference   String?
+  receiptData        Bytes?      @db.ByteA
+  receiptContentType String?
+  receiptFileName    String?
+  receiptSubmittedAt DateTime?
+  approvedAt         DateTime?
+  paidAt             DateTime?
+  items              OrderItem[]
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @default(now()) @updatedAt
+
+  @@index([paymentReference])
+}
+
+model OrderActivity {
+  id             String   @id @default(cuid())
+  orderId        String
+  orderReference String
+  customer       String
+  action         String
+  status         String
+  message        String?  @db.Text
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([orderId])
+}
+
+model StoreSettings {
+  id                  String   @id @default("store")
+  currency            String   @default("ETB")
+  deliveryThreshold   Decimal  @default(50) @db.Decimal(10, 2)
+  bankName            String?
+  accountHolder       String?
+  accountNumber       String?
+  telebirrNumber      String?
+  transferInstructions String? @db.Text
+  updatedAt           DateTime @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Decimal @db.Decimal(10, 2)
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+}
