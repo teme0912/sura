@@ -8,13 +8,13 @@ import { getStoreSettings } from "@/lib/store-settings";
 import { formatMoney } from "@/lib/money";
 
 export const metadata = {
-  title: "About Biruk Mart | Everyday shopping made simple",
-  description: "Get to know Biruk Mart and explore the everyday products available in our store.",
+  title: "About Zaki Mart | Everyday shopping made simple",
+  description: "Get to know Zaki Mart and explore the everyday products available in our store.",
 };
 
 export default function AboutPage() {
   return (
-    <Suspense fallback={<main className="about-page"><div className="about-loading">Loading Biruk Mart...</div></main>}>
+    <Suspense fallback={<main className="about-page"><div className="about-loading">Loading Zaki Mart...</div></main>}>
       <AboutContent />
     </Suspense>
   );
