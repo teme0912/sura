@@ -496,7 +496,6 @@ export default function Storefront({ categories, products, currency, deliveryThr
                 )}
                 <span className="home-category-card-top">
                   <span>{String(index + 1).padStart(2, "0")}</span>
-                  <LayoutGrid size={17} />
                 </span>
                 <strong>{category.name}</strong>
                 <span className="home-category-card-bottom">
