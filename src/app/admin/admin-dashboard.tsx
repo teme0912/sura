@@ -272,8 +272,16 @@ export function AdminDashboard({
       <div className="admin-order-list">
         {orders.length === 0 ? <p className="admin-empty">No orders have been placed yet.</p> : orders.map((order) => (
           <article className="admin-order" key={order.id}>
-            <div className="admin-order-main"><strong>{order.customer}</strong><small>{order.id.slice(-8).toUpperCase()} · {new Date(order.createdAt).toLocaleDateString()}</small><span>{order.status}</span></div>
-            <div className="admin-order-meta"><small>{order.paymentProvider === "TELEBIRR" ? "Telebirr" : order.paymentProvider === "BANK_TRANSFER" ? "Bank transfer" : ""} {order.paymentStatus}</small><b>{order.total.toFixed(2)} {order.currency}</b></div>
+            <div className="admin-order-main">
+              <strong>{order.customer}</strong>
+              <small>Order #{order.id.slice(-8).toUpperCase()} · {new Date(order.createdAt).toLocaleDateString()}</small>
+              <span className={`admin-order-status status-${order.status.toLowerCase()}`}>{order.status.toLowerCase().replace(/_/g, " ")}</span>
+            </div>
+            <div className="admin-order-meta">
+              <small>{order.paymentProvider === "TELEBIRR" ? "Telebirr" : order.paymentProvider === "BANK_TRANSFER" ? "Bank transfer" : "Payment"}</small>
+              <span className={`admin-order-payment-status status-${order.paymentStatus.toLowerCase()}`}>{order.paymentStatus.toLowerCase().replace(/_/g, " ")}</span>
+              <b>{order.total.toFixed(2)} {order.currency}</b>
+            </div>
             <div className="admin-order-actions">
               {order.status === "PENDING" && order.paymentStatus === "PAID" && <button onClick={() => run(() => approveOrder(order.id))}>Approve &amp; process</button>}
               {order.status === "PENDING" && order.paymentStatus === "UNPAID" && <small className="admin-awaiting-payment">Waiting for customer payment</small>}
