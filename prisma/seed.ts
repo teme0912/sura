@@ -1,6 +1,14 @@
-import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaClient } from "../src/generated/prisma/client";
 
-const prisma = new PrismaClient();
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error("DATABASE_URL must be configured to seed the database.");
+}
+
+const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
 
 const inventory: Record<string, { names: string[]; count: number }> = {
   "Body Care": { count: 7, names: ["Daily Body Lotion","Petroleum Jelly","Antiperspirant Deodorant","Fresh Roll-On","Body Spray","Eau de Parfum","Sensitive Skin Body Cream"] },

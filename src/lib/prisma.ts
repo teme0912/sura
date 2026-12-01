@@ -1,12 +1,19 @@
-import { Prisma, PrismaClient } from "@prisma/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { Prisma, PrismaClient } from "@/generated/prisma/client";
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 const cachedPrisma = globalForPrisma.prisma;
+const connectionString = process.env.DATABASE_URL_POOLED;
+
+if (!connectionString) {
+  throw new Error("DATABASE_URL_POOLED must be configured.");
+}
 
 export const prisma =
   cachedPrisma && typeof cachedPrisma.orderActivity !== "undefined"
     ? cachedPrisma
     : new PrismaClient({
+      adapter: new PrismaNeon({ connectionString }),
       log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
     });
 

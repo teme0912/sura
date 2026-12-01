@@ -39,6 +39,23 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
+### Environment variables
+
+Add these in **Vercel > Project Settings > Environment Variables** for each deployment environment you use, then redeploy:
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Direct PostgreSQL URL for Prisma CLI operations |
+| `DATABASE_URL_POOLED` | Pooled PostgreSQL URL for application requests |
+| `ADMIN_USERNAME` | Admin login username |
+| `ADMIN_PASSWORD_HASH` | Password hash in `scrypt$salt$hex` format |
+| `ADMIN_SESSION_SECRET` | Session signing secret, at least 32 characters |
+| `BLOB_READ_WRITE_TOKEN` | Required for uploading product images |
+
+Keep actual values in Vercel's environment settings and your local ignored `.env` file; never commit them to GitHub. For Neon, use its direct connection URL for `DATABASE_URL` and its pooled URL for `DATABASE_URL_POOLED`.
+
+This project requires Node.js 22.12 or newer.
+
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
