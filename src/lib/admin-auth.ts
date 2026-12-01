@@ -22,7 +22,9 @@ function safeEqual(left: string, right: string) {
 export function verifyAdminCredentials(username: string, password: string) {
   const configuredUsername = process.env.ADMIN_USERNAME;
   const passwordHash = process.env.ADMIN_PASSWORD_HASH;
-  if (!configuredUsername || !passwordHash) return false;
+  if (!configuredUsername || !passwordHash) {
+    throw new Error("ADMIN_USERNAME and ADMIN_PASSWORD_HASH must be configured.");
+  }
 
   const [algorithm, salt, expectedHash] = passwordHash.split("$");
   if (algorithm !== "scrypt" || !salt || !expectedHash || !/^[a-f0-9]{128}$/i.test(expectedHash)) {
