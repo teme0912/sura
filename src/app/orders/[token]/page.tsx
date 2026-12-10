@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, BadgeCheck, Clock3, CreditCard, PackageCheck, ShieldCheck, Smartphone, Truck } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Clock3, PackageCheck, ShieldCheck, Truck } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatMoney } from "@/lib/money";
 import { getStoreSettings } from "@/lib/store-settings";
-import { ReceiptForm } from "./receipt-form";
+import { PaymentMethodPicker } from "./payment-method-picker";
 import { OrderStatusRefresh } from "./order-status-refresh";
 
 export const metadata: Metadata = {
@@ -69,21 +69,33 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ to
     title: string;
     description: string;
     configured: boolean;
-    icon: "bank" | "phone";
+    bankName: string | null;
+    accountHolder: string | null;
+    accountNumber: string | null;
+    telebirrNumber: string | null;
+    transferInstructions: string | null;
   }> = [
     {
       provider: "BANK_TRANSFER",
       title: "Bank transfer",
       description: "Transfer the exact total to the bank account, then send a screenshot of the receipt.",
       configured: Boolean(settings.accountNumber && settings.accountHolder),
-      icon: "bank",
+      bankName: settings.bankName,
+      accountHolder: settings.accountHolder,
+      accountNumber: settings.accountNumber,
+      telebirrNumber: settings.telebirrNumber,
+      transferInstructions: settings.transferInstructions,
     },
     {
       provider: "TELEBIRR",
       title: "Telebirr",
       description: "Send the exact total to the Telebirr number, then upload your payment screenshot.",
       configured: Boolean(settings.telebirrNumber && settings.accountHolder),
-      icon: "phone",
+      bankName: settings.bankName,
+      accountHolder: settings.accountHolder,
+      accountNumber: settings.accountNumber,
+      telebirrNumber: settings.telebirrNumber,
+      transferInstructions: settings.transferInstructions,
     },
   ];
   const paymentMethods = availablePaymentMethods.filter(
@@ -146,7 +158,7 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ to
               <span className="payment-card-icon"><ShieldCheck size={22} /></span>
               <div>
                 <span className="admin-eyebrow">SECURE PAYMENT</span>
-                <h2>{order.paymentStatus === "PAID" ? "Payment confirmed" : "Choose how to pay"}</h2>
+                <h2>{order.paymentStatus === "PAID" ? "Payment confirmed" : order.paymentStatus === "RECEIPT_SUBMITTED" ? "Receipt submitted" : "Choose how to pay"}</h2>
               </div>
             </div>
             {order.status === "CANCELLED" ? (
@@ -158,38 +170,14 @@ export default async function OrderStatusPage({ params }: { params: Promise<{ to
             ) : order.paymentProvider === "CHAPA" ? (
               <p className="payment-setup-note" role="status">Online card checkout is no longer available for this order. Contact the store before sending payment so the payment method can be confirmed safely.</p>
             ) : (
-              <div className="payment-method-grid">
-                {paymentMethods.map((method) => (
-                  <article className="payment-method-card" key={method.provider}>
-                    <div className="payment-method-heading">
-                      <span className="payment-method-icon">
-                        {method.icon === "phone" ? <Smartphone size={21} /> : <CreditCard size={21} />}
-                      </span>
-                      <span className="payment-method-tag">{method.provider === "TELEBIRR" ? "MOBILE MONEY" : "BANK TRANSFER"}</span>
-                    </div>
-                    <h3>{method.title}</h3>
-                    {method.configured ? (
-                      <>
-                        <p>{method.description}</p>
-                        <dl className="bank-details">
-                          {method.provider === "BANK_TRANSFER" && settings.bankName && <div><dt>Bank</dt><dd>{settings.bankName}</dd></div>}
-                          <div><dt>Account holder</dt><dd>{settings.accountHolder}</dd></div>
-                          <div>
-                            <dt>{method.provider === "TELEBIRR" ? "Telebirr number" : "Account number"}</dt>
-                            <dd>{method.provider === "TELEBIRR" ? settings.telebirrNumber : settings.accountNumber}</dd>
-                          </div>
-                          <div className="bank-total"><dt>Amount to send</dt><dd>{formatMoney(orderTotal, order.currency as "ETB" | "USD" | "EUR")}</dd></div>
-                        </dl>
-                        {settings.transferInstructions && <p className="transfer-extra">{settings.transferInstructions}</p>}
-                        {order.paymentStatus === "REJECTED" && <p className="receipt-error" role="status">The previous receipt could not be verified. Check the amount and upload a new screenshot.</p>}
-                        {canUploadReceipt && <ReceiptForm accessToken={token} paymentProvider={method.provider} />}
-                      </>
-                    ) : (
-                      <p className="payment-setup-note" role="status">{method.provider === "TELEBIRR" ? "Telebirr details are not set up yet." : "Bank transfer details are not set up yet."} Please contact the store before paying.</p>
-                    )}
-                  </article>
-                ))}
-              </div>
+              <PaymentMethodPicker
+                accessToken={token}
+                amount={formatMoney(orderTotal, order.currency as "ETB" | "USD" | "EUR")}
+                methods={paymentMethods}
+                initialProvider={order.paymentProvider === "BANK_TRANSFER" || order.paymentProvider === "TELEBIRR" ? order.paymentProvider : null}
+                canUploadReceipt={canUploadReceipt}
+                receiptRejected={order.paymentStatus === "REJECTED"}
+              />
             )}
           </section>
         </div>
