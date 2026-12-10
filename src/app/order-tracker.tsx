@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, BadgeCheck, Clock3, PackageCheck, Search, Truck } from "lucide-react";
 import { lookupOrderStatus } from "./actions";
+import { useLanguage } from "@/lib/language";
 
 type LookupResult = Awaited<ReturnType<typeof lookupOrderStatus>>;
 
@@ -42,6 +43,7 @@ function getStatusMessage(status: string, paymentStatus: string) {
 }
 
 export function OrderTracker() {
+  const { language, t } = useLanguage();
   const [orderNumber, setOrderNumber] = useState("");
   const [lookup, setLookup] = useState<LookupResult | null>(null);
   const [refreshError, setRefreshError] = useState("");
@@ -85,7 +87,7 @@ export function OrderTracker() {
         setLookup(await lookupOrderStatus(orderNumber));
       } catch (error) {
         console.error("Biruk Mart could not look up an order.", error);
-        setLookup({ success: false, error: "We couldn't check your order right now. Please try again." });
+        setLookup({ success: false, error: t("We couldn't check your order right now. Please try again.") });
       }
     });
   }
@@ -93,14 +95,14 @@ export function OrderTracker() {
   return (
     <section className="order-tracker" aria-labelledby="order-tracker-title">
       <div className="order-tracker-intro">
-        <span className="home-eyebrow"><PackageCheck size={15} /> Order updates</span>
-        <h2 id="order-tracker-title">Track your order</h2>
-        <p>Enter the last 8 characters of your order number to see its current status and store updates.</p>
+        <span className="home-eyebrow"><PackageCheck size={15} /> {t("Order updates")}</span>
+        <h2 id="order-tracker-title">{t("Track your order")}</h2>
+        <p>{t("Enter the last 8 characters of your order number to see its current status and store updates.")}</p>
       </div>
 
       <form className="order-tracker-form" onSubmit={submitLookup}>
         <label className="order-tracker-field" htmlFor="order-tracker-number">
-          <span>Order number</span>
+          <span>{t("Order number")}</span>
           <input
             id="order-tracker-number"
             name="orderNumber"
@@ -110,7 +112,7 @@ export function OrderTracker() {
               setLookup(null);
               setRefreshError("");
             }}
-            placeholder="e.g. 3A1B2C4D"
+            placeholder={t("e.g. 3A1B2C4D")}
             autoComplete="off"
             minLength={8}
             maxLength={8}
@@ -120,13 +122,13 @@ export function OrderTracker() {
         </label>
         <button className="order-tracker-button" type="submit" disabled={isPending}>
           {isPending ? <Clock3 size={17} /> : <Search size={17} />}
-          {isPending ? "Checking..." : "Check status"}
+          {isPending ? t("Checking...") : t("Check status")}
           {!isPending && <ArrowRight size={16} />}
         </button>
       </form>
 
       {lookup && !lookup.success && (
-        <p className="order-tracker-error" role="alert"><AlertCircle size={17} />{lookup.error}</p>
+        <p className="order-tracker-error" role="alert"><AlertCircle size={17} />{t(lookup.error)}</p>
       )}
 
       {lookup?.success && (
@@ -134,27 +136,27 @@ export function OrderTracker() {
           <div className={`order-tracker-status status-${lookup.status.toLowerCase()}`}>
             {lookup.status === "DELIVERED" ? <BadgeCheck size={20} /> : lookup.status === "SHIPPED" ? <Truck size={20} /> : <Clock3 size={20} />}
             <div>
-              <strong>Order #{lookup.orderNumber} · {getStatusTitle(lookup.status, lookup.paymentStatus)}</strong>
-              <p>{getStatusMessage(lookup.status, lookup.paymentStatus)}</p>
-              <small>Last updated {new Date(lookup.updatedAt).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" })}</small>
+              <strong>Order #{lookup.orderNumber} · {t(getStatusTitle(lookup.status, lookup.paymentStatus))}</strong>
+              <p>{t(getStatusMessage(lookup.status, lookup.paymentStatus))}</p>
+              <small>{t("Last updated {date}", { date: new Date(lookup.updatedAt).toLocaleString(language === "am" ? "am-ET" : "en", { dateStyle: "medium", timeStyle: "short" }) })}</small>
             </div>
           </div>
 
           {lookup.activities.length > 0 && (
-            <ol className="order-tracker-activity" aria-label="Order updates">
+            <ol className="order-tracker-activity" aria-label={t("Order updates")}>
               {lookup.activities.map((activity, index) => (
                 <li key={`${activity.action}-${activity.createdAt}-${index}`}>
-                  <span>{activityLabels[activity.action] ?? "Order status updated"}</span>
+                  <span>{t(activityLabels[activity.action] ?? "Order status updated")}</span>
                   {activity.message && <p>{activity.message}</p>}
                   <time dateTime={activity.createdAt}>
-                    {new Date(activity.createdAt).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" })}
+                    {new Date(activity.createdAt).toLocaleString(language === "am" ? "am-ET" : "en", { dateStyle: "medium", timeStyle: "short" })}
                   </time>
                 </li>
               ))}
             </ol>
           )}
-          {refreshError && <p className="order-tracker-refresh-note" role="status">{refreshError}</p>}
-          <p className="order-tracker-private-note">Payment details and receipt actions are available from the private order link provided after checkout.</p>
+          {refreshError && <p className="order-tracker-refresh-note" role="status">{t(refreshError)}</p>}
+          <p className="order-tracker-private-note">{t("Payment details and receipt actions are available from the private order link provided after checkout.")}</p>
         </div>
       )}
     </section>

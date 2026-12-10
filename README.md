@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Customer languages
+
+Customers can switch between English and Amharic using the language button in the public storefront, about, offers, and order pages. Their choice is saved in that browser and applies across those pages. Product names and custom store messages remain as entered.
+
 ## Payment setup
 
 Configure the bank account and Telebirr number in **Admin > Settings**. Customers choose either method, send the exact order total, and upload a receipt screenshot or PDF from their phone. Administrators can open the receipt, verify payment, and then approve the order.

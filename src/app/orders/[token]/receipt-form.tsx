@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useActionState, useEffect, useState } from "react";
 import { FileCheck2, Upload } from "lucide-react";
 import { submitPaymentReceipt, type ReceiptUploadState } from "./actions";
+import { useLanguage } from "@/lib/language";
 
 const initialState: ReceiptUploadState = { success: false, message: "" };
 
@@ -14,6 +15,7 @@ export function ReceiptForm({
   accessToken: string;
   paymentProvider: "BANK_TRANSFER" | "TELEBIRR";
 }) {
+  const { t } = useLanguage();
   const [state, formAction, isPending] = useActionState(submitPaymentReceipt, initialState);
   const [previewUrl, setPreviewUrl] = useState("");
   const [fileName, setFileName] = useState("");
@@ -28,7 +30,7 @@ export function ReceiptForm({
       <input type="hidden" name="accessToken" value={accessToken} />
       <input type="hidden" name="paymentProvider" value={paymentProvider} />
       <label className="receipt-file-input">
-        <span><Upload size={18} />Choose a receipt screenshot or PDF</span>
+        <span><Upload size={18} />{t("Choose a receipt screenshot or PDF")}</span>
         <input
           name="receipt"
           type="file"
@@ -40,7 +42,7 @@ export function ReceiptForm({
           }}
           required
         />
-        <small>JPG, PNG, WebP or PDF · maximum 3 MB</small>
+        <small>{t("JPG, PNG, WebP or PDF · maximum 3 MB")}</small>
       </label>
       {previewUrl && (
         <div className="receipt-preview">
@@ -48,11 +50,11 @@ export function ReceiptForm({
           <span>{fileName}</span>
         </div>
       )}
-      {!previewUrl && fileName && <p className="receipt-file-selected">Selected: {fileName}</p>}
-      {state.message && <p className={state.success ? "receipt-success" : "receipt-error"} role={state.success ? "status" : "alert"}>{state.message}</p>}
+      {!previewUrl && fileName && <p className="receipt-file-selected">{t("Selected: {name}", { name: fileName })}</p>}
+      {state.message && <p className={state.success ? "receipt-success" : "receipt-error"} role={state.success ? "status" : "alert"}>{t(state.message)}</p>}
       <button className="admin-primary-button" type="submit" disabled={isPending}>
         {isPending ? <FileCheck2 size={17} /> : <Upload size={17} />}
-        {isPending ? "Uploading securely..." : `Send ${paymentProvider === "TELEBIRR" ? "Telebirr" : "bank transfer"} receipt`}
+        {isPending ? t("Uploading securely...") : t(paymentProvider === "TELEBIRR" ? "Send Telebirr receipt" : "Send bank transfer receipt")}
       </button>
     </form>
   );

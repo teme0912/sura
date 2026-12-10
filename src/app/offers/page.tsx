@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { ProductArtwork } from "@/components/product-artwork";
 import { getStoreSettings } from "@/lib/store-settings";
 import { formatMoney } from "@/lib/money";
+import { LanguageSwitcher, LocalizedText } from "@/lib/language";
 
 export const metadata = {
   title: "Offers | Biruk Mart",
@@ -15,7 +16,7 @@ export const metadata = {
 
 export default function OffersPage() {
   return (
-    <Suspense fallback={<main className="offers-page"><div className="about-loading">Loading current offers...</div></main>}>
+    <Suspense fallback={<main className="offers-page"><div className="about-loading"><LocalizedText text="Loading current offers..." /></div></main>}>
       <OffersContent />
     </Suspense>
   );
@@ -47,33 +48,36 @@ async function OffersContent() {
       <header className="about-header">
         <Link className="about-brand" href="/">
           <ShoppingBasket size={34} strokeWidth={2.5} />
-          <span><b>Biruk</b> <strong>Mart</strong><small>Shop Smart. Live Better.</small></span>
+          <span><b>Biruk</b> <strong>Mart</strong><small><LocalizedText text="Shop Smart. Live Better." /></small></span>
         </Link>
         <nav className="secondary-nav" aria-label="Main navigation">
-          <Link href="/">Home</Link>
-          <Link href="/about">About</Link>
-          <Link className="active" href="/offers">Offers</Link>
+          <Link href="/"><LocalizedText text="Home" /></Link>
+          <Link href="/about"><LocalizedText text="About" /></Link>
+          <Link className="active" href="/offers"><LocalizedText text="Offers" /></Link>
         </nav>
-        <Link className="about-back" href="/"><ArrowLeft size={17} /> Back to home</Link>
+        <div className="about-header-actions">
+          <LanguageSwitcher />
+          <Link className="about-back" href="/"><ArrowLeft size={17} /> <LocalizedText text="Back to home" /></Link>
+        </div>
       </header>
 
       <section className="offers-hero">
         <div className="offers-hero-copy">
-          <span className="offers-eyebrow"><Tag size={16} />Biruk Mart offer</span>
-          <h1>More ease.<br />Less delivery cost.</h1>
-          <p>Stock up on the things you need. We’ll take care of delivery when your order reaches {formatMoney(settings.deliveryThreshold, settings.currency)}.</p>
+          <span className="offers-eyebrow"><Tag size={16} /><LocalizedText text="Biruk Mart offer" /></span>
+          <h1><LocalizedText text="More ease." /><br /><LocalizedText text="Less delivery cost." /></h1>
+          <p><LocalizedText text="Stock up on the things you need. We’ll take care of delivery when your order reaches {amount}." values={{ amount: formatMoney(settings.deliveryThreshold, settings.currency) }} /></p>
         </div>
         <article className="delivery-offer">
           <span><Truck size={24} /></span>
-          <small>AVAILABLE NOW</small>
-          <h2>Free delivery</h2>
-          <p>When your cart subtotal is <strong>{formatMoney(settings.deliveryThreshold, settings.currency)} or more</strong></p>
+          <small><LocalizedText text="AVAILABLE NOW" /></small>
+          <h2><LocalizedText text="Free delivery" /></h2>
+          <p><LocalizedText text="When your cart subtotal is {amount} or more" values={{ amount: formatMoney(settings.deliveryThreshold, settings.currency) }} /></p>
           <div className="offer-steps">
-            <span><Check size={15} /> Add products to your cart</span>
-            <span><Check size={15} /> Reach {formatMoney(settings.deliveryThreshold, settings.currency)}</span>
-            <span><Check size={15} /> Free delivery is applied</span>
+            <span><Check size={15} /> <LocalizedText text="Add products to your cart" /></span>
+            <span><Check size={15} /> <LocalizedText text="Reach {amount}" values={{ amount: formatMoney(settings.deliveryThreshold, settings.currency) }} /></span>
+            <span><Check size={15} /> <LocalizedText text="Free delivery is applied" /></span>
           </div>
-          <Link href="/#products">Start shopping <ArrowRight size={17} /></Link>
+          <Link href="/#products"><LocalizedText text="Start shopping" /> <ArrowRight size={17} /></Link>
         </article>
       </section>
 
@@ -87,23 +91,22 @@ async function OffersContent() {
           />
         </div>
         <div>
-          <span className="about-eyebrow"><BadgePercent size={15} /> Simple and straightforward</span>
-          <h2>Your everyday basket, delivered.</h2>
+          <span className="about-eyebrow"><BadgePercent size={15} /> <LocalizedText text="Simple and straightforward" /></span>
+          <h2><LocalizedText text="Your everyday basket, delivered." /></h2>
           <p>
-            Add the groceries and household products you need. The cart tracks your subtotal and
-            shows how much is left before the free-delivery offer is unlocked. No code needed.
+            <LocalizedText text="Add the groceries and household products you need. The cart tracks your subtotal and shows how much is left before the free-delivery offer is unlocked. No code needed." />
           </p>
-          <Link className="about-primary-button" href="/#products">Browse products <ArrowRight size={17} /></Link>
+          <Link className="about-primary-button" href="/#products"><LocalizedText text="Browse products" /> <ArrowRight size={17} /></Link>
         </div>
       </section>
 
       <section className="offers-products">
         <div className="about-section-heading">
           <div>
-            <span className="about-eyebrow">From our {productCount}-product catalog</span>
-            <h2>Everyday picks to get you started</h2>
+            <span className="about-eyebrow"><LocalizedText text="From our {count}-product catalog" values={{ count: productCount }} /></span>
+            <h2><LocalizedText text="Everyday picks to get you started" /></h2>
           </div>
-          <Link href="/#products" className="about-text-link">Shop all products <ArrowRight size={17} /></Link>
+          <Link href="/#products" className="about-text-link"><LocalizedText text="Shop all products" /> <ArrowRight size={17} /></Link>
         </div>
         {products.length ? (
           <div className="offer-product-grid">
@@ -113,21 +116,21 @@ async function OffersContent() {
                   <ProductArtwork name={product.name} category={product.category.name} />
                 </div>
                 <span className="product-check"><Check size={16} /></span>
-                <small>{product.category.name}</small>
+                <small><LocalizedText text={product.category.name} /></small>
                 <h3>{product.name}</h3>
-                <p>{product.description || "A useful everyday pick for your home."}</p>
+                <p><LocalizedText text={product.description || "A useful everyday pick for your home."} /></p>
                 <strong>{formatMoney(Number(product.price), settings.currency)}</strong>
               </article>
             ))}
           </div>
         ) : (
-          <p className="about-empty">New products and offers are on the way. Please check back soon.</p>
+          <p className="about-empty"><LocalizedText text="New products and offers are on the way. Please check back soon." /></p>
         )}
       </section>
 
       <footer className="about-footer">
-        <span>Biruk Mart <b>·</b> Shop Smart. Live Better.</span>
-        <Link href="/about">Get to know Biruk Mart <ArrowRight size={16} /></Link>
+        <span>Biruk Mart <b>·</b> <LocalizedText text="Shop Smart. Live Better." /></span>
+        <Link href="/about"><LocalizedText text="Get to know Biruk Mart" /> <ArrowRight size={16} /></Link>
       </footer>
     </main>
   );

@@ -3,10 +3,11 @@ import { connection } from "next/server";
 import Storefront from "./storefront";
 import { prisma } from "@/lib/prisma";
 import { getStoreSettings } from "@/lib/store-settings";
+import { LocalizedText } from "@/lib/language";
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<main className="home-loading">Loading Biruk Mart...</main>}>
+    <Suspense fallback={<main className="home-loading"><LocalizedText text="Loading Biruk Mart..." /></main>}>
       <HomeCatalog />
     </Suspense>
   );

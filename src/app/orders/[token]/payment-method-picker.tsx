@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Building2, Check, CreditCard, Smartphone } from "lucide-react";
 import { ReceiptForm } from "./receipt-form";
+import { useLanguage } from "@/lib/language";
 
 type PaymentProvider = "BANK_TRANSFER" | "TELEBIRR";
 
@@ -33,6 +34,7 @@ export function PaymentMethodPicker({
   canUploadReceipt: boolean;
   receiptRejected: boolean;
 }) {
+  const { t } = useLanguage();
   const [selectedProvider, setSelectedProvider] = useState<PaymentProvider | null>(initialProvider);
   const [appliedProvider, setAppliedProvider] = useState<PaymentProvider | null>(initialProvider);
   const isLocked = initialProvider !== null;
@@ -41,9 +43,9 @@ export function PaymentMethodPicker({
   if (!selectedMethod) {
     return (
       <div className="payment-choice">
-        <p className="payment-choice-prompt">Select the payment method you want to use:</p>
+        <p className="payment-choice-prompt">{t("Select the payment method you want to use:")}</p>
         <fieldset className="payment-choice-grid">
-          <legend className="payment-choice-legend">Payment method</legend>
+          <legend className="payment-choice-legend">{t("Payment method")}</legend>
           {methods.map((method) => {
             const isSelected = selectedProvider === method.provider;
             return (
@@ -59,8 +61,8 @@ export function PaymentMethodPicker({
                   {method.provider === "TELEBIRR" ? <Smartphone size={22} /> : <Building2 size={22} />}
                 </span>
                 <span className="payment-choice-copy">
-                  <strong>{method.title}</strong>
-                  <small>{method.provider === "TELEBIRR" ? "Pay from your mobile wallet" : "Pay from your bank account"}</small>
+                  <strong>{t(method.title)}</strong>
+                  <small>{t(method.provider === "TELEBIRR" ? "Pay from your mobile wallet" : "Pay from your bank account")}</small>
                 </span>
                 <span className="payment-choice-check" aria-hidden="true">
                   {isSelected && <Check size={17} />}
@@ -75,7 +77,7 @@ export function PaymentMethodPicker({
           disabled={!selectedProvider}
           onClick={() => setAppliedProvider(selectedProvider)}
         >
-          Apply payment method <ArrowRight size={17} />
+          {t("Apply payment method")} <ArrowRight size={17} />
         </button>
       </div>
     );
@@ -88,8 +90,8 @@ export function PaymentMethodPicker({
           {selectedMethod.provider === "TELEBIRR" ? <Smartphone size={21} /> : <CreditCard size={21} />}
         </span>
         <div>
-          <span className="payment-method-tag">YOUR SELECTED METHOD</span>
-          <h3>{selectedMethod.title}</h3>
+          <span className="payment-method-tag">{t("YOUR SELECTED METHOD")}</span>
+          <h3>{t(selectedMethod.title)}</h3>
         </div>
         {!isLocked && (
           <button
@@ -100,33 +102,33 @@ export function PaymentMethodPicker({
               setSelectedProvider(null);
             }}
           >
-            <ArrowLeft size={15} /> Change
+            <ArrowLeft size={15} /> {t("Change")}
           </button>
         )}
       </div>
       {selectedMethod.configured ? (
         <article className="payment-method-card payment-selected-card">
-          <p>{selectedMethod.description}</p>
+          <p>{t(selectedMethod.description)}</p>
           <dl className="bank-details">
             {selectedMethod.provider === "BANK_TRANSFER" && selectedMethod.bankName && (
-              <div><dt>Bank</dt><dd>{selectedMethod.bankName}</dd></div>
+              <div><dt>{t("Bank")}</dt><dd>{selectedMethod.bankName}</dd></div>
             )}
             {selectedMethod.accountHolder && (
-              <div><dt>Account holder</dt><dd>{selectedMethod.accountHolder}</dd></div>
+              <div><dt>{t("Account holder")}</dt><dd>{selectedMethod.accountHolder}</dd></div>
             )}
             <div>
-              <dt>{selectedMethod.provider === "TELEBIRR" ? "Telebirr number" : "Account number"}</dt>
+              <dt>{t(selectedMethod.provider === "TELEBIRR" ? "Telebirr number" : "Account number")}</dt>
               <dd>{selectedMethod.provider === "TELEBIRR" ? selectedMethod.telebirrNumber : selectedMethod.accountNumber}</dd>
             </div>
-            <div className="bank-total"><dt>Amount to send</dt><dd>{amount}</dd></div>
+            <div className="bank-total"><dt>{t("Amount to send")}</dt><dd>{amount}</dd></div>
           </dl>
-          {selectedMethod.transferInstructions && <p className="transfer-extra">{selectedMethod.transferInstructions}</p>}
-          {receiptRejected && <p className="receipt-error" role="status">The previous receipt could not be verified. Check the amount and upload a new screenshot.</p>}
+          {selectedMethod.transferInstructions && <p className="transfer-extra">{t(selectedMethod.transferInstructions)}</p>}
+          {receiptRejected && <p className="receipt-error" role="status">{t("The previous receipt could not be verified. Check the amount and upload a new screenshot.")}</p>}
           {canUploadReceipt && <ReceiptForm accessToken={accessToken} paymentProvider={selectedMethod.provider} />}
         </article>
       ) : (
         <p className="payment-setup-note" role="status">
-          {selectedMethod.provider === "TELEBIRR" ? "Telebirr details are not set up yet." : "Bank transfer details are not set up yet."} Please contact the store before paying.
+          {t(selectedMethod.provider === "TELEBIRR" ? "Telebirr details are not set up yet. Please contact the store before paying." : "Bank transfer details are not set up yet. Please contact the store before paying.")}
         </p>
       )}
     </div>

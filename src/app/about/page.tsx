@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { ProductArtwork } from "@/components/product-artwork";
 import { getStoreSettings } from "@/lib/store-settings";
 import { formatMoney } from "@/lib/money";
+import { LanguageSwitcher, LocalizedText } from "@/lib/language";
 
 export const metadata = {
   title: "About Zaki Mart | Everyday shopping made simple",
@@ -14,7 +15,7 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <Suspense fallback={<main className="about-page"><div className="about-loading">Loading Zaki Mart...</div></main>}>
+    <Suspense fallback={<main className="about-page"><div className="about-loading"><LocalizedText text="Loading Zaki Mart..." /></div></main>}>
       <AboutContent />
     </Suspense>
   );
@@ -55,20 +56,22 @@ async function AboutContent() {
       <header className="about-header">
         <Link className="about-brand" href="/">
           <ShoppingBasket size={34} strokeWidth={2.5} />
-          <span><b>Biruk</b> <strong>Mart</strong><small>Shop Smart. Live Better.</small></span>
+          <span><b>Biruk</b> <strong>Mart</strong><small><LocalizedText text="Shop Smart. Live Better." /></small></span>
         </Link>
-        <Link className="about-back" href="/"><ArrowLeft size={17} /> Back to home</Link>
+        <div className="about-header-actions">
+          <LanguageSwitcher />
+          <Link className="about-back" href="/"><ArrowLeft size={17} /> <LocalizedText text="Back to home" /></Link>
+        </div>
       </header>
 
       <section className="about-hero">
         <div className="about-hero-copy">
-          <span className="about-eyebrow"><Sparkles size={16} /> A little more about us</span>
-          <h1>Everyday shopping,<br /><em>made simpler.</em></h1>
+          <span className="about-eyebrow"><Sparkles size={16} /> <LocalizedText text="A little more about us" /></span>
+          <h1><LocalizedText text="Everyday shopping," /><br /><em><LocalizedText text="made simpler." /></em></h1>
           <p>
-            Biruk Mart brings the things you use every day together in one easy-to-explore store.
-            Find groceries, home essentials, personal care, baby needs, pet supplies and digital top-ups.
+            <LocalizedText text="Biruk Mart brings the things you use every day together in one easy-to-explore store. Find groceries, home essentials, personal care, baby needs, pet supplies and digital top-ups." />
           </p>
-          <Link className="about-primary-button" href="/">Explore the store <ArrowRight size={18} /></Link>
+          <Link className="about-primary-button" href="/"><LocalizedText text="Explore the store" /> <ArrowRight size={18} /></Link>
         </div>
         <div className="about-hero-art" aria-hidden="true">
           <div className="about-art-orbit orbit-one" />
@@ -83,52 +86,50 @@ async function AboutContent() {
 
       <section className="about-intro">
         <div>
-          <span className="about-eyebrow">Good things for everyday life</span>
-          <h2>One store. Lots of everyday essentials.</h2>
+          <span className="about-eyebrow"><LocalizedText text="Good things for everyday life" /></span>
+          <h2><LocalizedText text="One store. Lots of everyday essentials." /></h2>
         </div>
         <p>
-          Whether you are topping up the pantry, picking up cleaning supplies or looking for baby
-          and pet essentials, our clear categories help you find what you need without the guesswork.
-          Browse at your own pace and see what is available in the store.
+          <LocalizedText text="Whether you are topping up the pantry, picking up cleaning supplies or looking for baby and pet essentials, our clear categories help you find what you need without the guesswork. Browse at your own pace and see what is available in the store." />
         </p>
       </section>
 
       <section className="about-stats" aria-label="Biruk Mart catalog overview">
-        <div><strong>{categories.length}</strong><span>easy-to-browse categories</span></div>
-        <div><strong>{productCount}</strong><span>products in our catalog</span></div>
-        <div><strong>1</strong><span>simple place to start</span></div>
+        <div><strong>{categories.length}</strong><span><LocalizedText text="easy-to-browse categories" /></span></div>
+        <div><strong>{productCount}</strong><span><LocalizedText text="products in our catalog" /></span></div>
+        <div><strong>1</strong><span><LocalizedText text="simple place to start" /></span></div>
       </section>
 
       <section className="about-categories">
         <div className="about-section-heading">
           <div>
-            <span className="about-eyebrow">Explore the range</span>
-            <h2>What can you find here?</h2>
+            <span className="about-eyebrow"><LocalizedText text="Explore the range" /></span>
+            <h2><LocalizedText text="What can you find here?" /></h2>
           </div>
-          <span className="about-count">{categories.length} categories</span>
+          <span className="about-count"><LocalizedText text="{count} categories" values={{ count: categories.length }} /></span>
         </div>
         {categories.length ? (
           <div className="about-category-grid">
             {categories.map((category, index) => (
               <article className="about-category-card" key={category.id}>
                 <span className="category-number">{String(index + 1).padStart(2, "0")}</span>
-                <h3>{category.name}</h3>
-                <p>{category._count.products} {category._count.products === 1 ? "item" : "items"} to explore</p>
+                <h3><LocalizedText text={category.name} /></h3>
+                <p>{category._count.products} <LocalizedText text={category._count.products === 1 ? "item" : "items"} /> <LocalizedText text="to explore" /></p>
               </article>
             ))}
           </div>
         ) : (
-          <p className="about-empty">Our categories are being prepared. Please check back soon.</p>
+          <p className="about-empty"><LocalizedText text="Our categories are being prepared. Please check back soon." /></p>
         )}
       </section>
 
       <section className="about-products">
         <div className="about-section-heading">
           <div>
-            <span className="about-eyebrow">From the live catalog</span>
-            <h2>A few things in our store</h2>
+            <span className="about-eyebrow"><LocalizedText text="From the live catalog" /></span>
+            <h2><LocalizedText text="A few things in our store" /></h2>
           </div>
-          <Link href="/" className="about-text-link">Visit Biruk Mart <ArrowRight size={17} /></Link>
+          <Link href="/" className="about-text-link"><LocalizedText text="Visit Biruk Mart" /> <ArrowRight size={17} /></Link>
         </div>
         {products.length ? (
           <div className="about-product-grid">
@@ -138,21 +139,21 @@ async function AboutContent() {
                   <ProductArtwork name={product.name} category={product.category.name} />
                 </div>
                 <span className="product-check"><Check size={16} /></span>
-                <small>{product.category.name}</small>
+                <small><LocalizedText text={product.category.name} /></small>
                 <h3>{product.name}</h3>
-                <p>{product.description || "A useful everyday pick for your home."}</p>
+                <p><LocalizedText text={product.description || "A useful everyday pick for your home."} /></p>
                 <strong>{formatMoney(Number(product.price), settings.currency)}</strong>
               </article>
             ))}
           </div>
         ) : (
-          <p className="about-empty">There are no products in the catalog yet. Add products to Neon to show them here.</p>
+          <p className="about-empty"><LocalizedText text="There are no products in the catalog yet. Add products to Neon to show them here." /></p>
         )}
       </section>
 
       <footer className="about-footer">
-        <span>Biruk Mart <b>·</b> Shop Smart. Live Better.</span>
-        <Link href="/">Back to the home page <ArrowRight size={16} /></Link>
+        <span>Biruk Mart <b>·</b> <LocalizedText text="Shop Smart. Live Better." /></span>
+        <Link href="/"><LocalizedText text="Back to the home page" /> <ArrowRight size={16} /></Link>
       </footer>
     </main>
   );

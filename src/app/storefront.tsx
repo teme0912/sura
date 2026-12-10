@@ -13,6 +13,7 @@ import { createOrder } from "./actions";
 import { OrderTracker } from "./order-tracker";
 import { ProductArtwork } from "@/components/product-artwork";
 import { formatMoney, type StoreCurrency } from "@/lib/money";
+import { LanguageSwitcher, useLanguage } from "@/lib/language";
 
 type Category = { id: string; name: string; productCount: number };
 type Product = {
@@ -42,20 +43,20 @@ const EMPTY_CART_SNAPSHOT = "[]";
 const SLIDE_INTERVAL_MS = 6000;
 const slides = [
   {
-    title: <>Biruk Mart: Global Groceries,<br />Local Freshness.</>,
-    description: <>Your World Delivered: From Local Farms to<br />Your Table, Experience a Universe of Taste.</>,
+    title: ["Biruk Mart: Global Groceries,", "Local Freshness."],
+    description: ["Your World Delivered: From Local Farms to", "Your Table, Experience a Universe of Taste."],
   },
   {
-    title: <>Fresh Picks for Every<br />Part of Your Day.</>,
-    description: <>Everyday essentials, carefully selected<br />and delivered right to your door.</>,
+    title: ["Fresh Picks for Every", "Part of Your Day."],
+    description: ["Everyday essentials, carefully selected", "and delivered right to your door."],
   },
   {
-    title: <>Your Home, Stocked<br />With the Good Stuff.</>,
-    description: <>Discover pantry favorites and household<br />essentials from trusted partners.</>,
+    title: ["Your Home, Stocked", "With the Good Stuff."],
+    description: ["Discover pantry favorites and household", "essentials from trusted partners."],
   },
   {
-    title: <>A World of Everyday<br />Essentials Awaits.</>,
-    description: <>Shop smarter with a curated selection<br />for your home and family.</>,
+    title: ["A World of Everyday", "Essentials Awaits."],
+    description: ["Shop smarter with a curated selection", "for your home and family."],
   },
 ];
 
@@ -111,6 +112,7 @@ function parseCartSnapshot(snapshot: string, products: Product[]): CartLine[] {
 }
 
 export default function Storefront({ categories, products, currency, deliveryThreshold }: StorefrontProps) {
+  const { t } = useLanguage();
   const [activePanel, setActivePanel] = useState<string | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isCarouselPaused, setIsCarouselPaused] = useState(false);
@@ -138,7 +140,7 @@ export default function Storefront({ categories, products, currency, deliveryThr
       window.dispatchEvent(new Event(CART_UPDATED_EVENT));
     } catch (error) {
       console.error("Could not save the Biruk Mart cart in this browser.", error);
-      setNotice("Your cart could not be saved in this browser. Check your browser storage settings.");
+      setNotice(t("Your cart could not be saved in this browser. Check your browser storage settings."));
     }
   }
 
@@ -186,19 +188,19 @@ export default function Storefront({ categories, products, currency, deliveryThr
 
   function addToCart(product: Product) {
     if (product.stock < 1) {
-      setNotice(`${product.name} is currently out of stock.`);
+      setNotice(t("{name} is currently out of stock.", { name: product.name }));
       return;
     }
     const existing = cartItems.find((line) => line.productId === product.id);
     if (existing && existing.quantity >= product.stock) {
-      setNotice(`Only ${product.stock} ${product.name} available.`);
+      setNotice(t("Only {count} {name} available.", { count: product.stock, name: product.name }));
       window.setTimeout(() => setNotice(""), 2600);
       return;
     }
     persistCart(existing
       ? cartItems.map((line) => line.productId === product.id ? { ...line, quantity: line.quantity + 1 } : line)
       : [...cartItems, { productId: product.id, quantity: 1 }]);
-    setNotice(`${product.name} added to your cart.`);
+    setNotice(t("Added to your cart."));
     window.setTimeout(() => setNotice(""), 2600);
   }
 
@@ -208,7 +210,7 @@ export default function Storefront({ categories, products, currency, deliveryThr
     if (!existing) return;
     const quantity = existing.quantity + delta;
     if (product && quantity > product.stock) {
-      setNotice(`Only ${product.stock} ${product.name} available.`);
+      setNotice(t("Only {count} {name} available.", { count: product.stock, name: product.name }));
       window.setTimeout(() => setNotice(""), 2600);
       return;
     }
@@ -234,7 +236,7 @@ export default function Storefront({ categories, products, currency, deliveryThr
       try {
         const result = await createOrder(orderInput);
         if (!result.success) {
-          setCheckoutError(result.error);
+          setCheckoutError(t(result.error));
           return;
         }
         persistCart([]);
@@ -242,7 +244,7 @@ export default function Storefront({ categories, products, currency, deliveryThr
         setOrderConfirmation({ orderId: result.orderId, accessToken: result.accessToken });
       } catch (error) {
         console.error("Could not submit Biruk Mart order.", error);
-        setCheckoutError("We could not submit your order right now. Your cart is saved; please try again.");
+        setCheckoutError(t("We could not submit your order right now. Your cart is saved; please try again."));
       }
     });
   }
@@ -252,38 +254,39 @@ export default function Storefront({ categories, products, currency, deliveryThr
       <div className="utility-bar">
         <div className="utility-inner">
           <div className="utility-left">
-            <span><Truck size={20} />Free Delivery on Orders Over {formatMoney(deliveryThreshold, currency)}</span><i />
-            <span><ShieldCheck size={18} />Secure Payment</span><i />
-            <span><Headphones size={20} />24/7 Customer Support</span>
+            <span><Truck size={20} />{t("Free Delivery on Orders Over {amount}", { amount: formatMoney(deliveryThreshold, currency) })}</span><i />
+            <span><ShieldCheck size={18} />{t("Secure Payment")}</span><i />
+            <span><Headphones size={20} />{t("24/7 Customer Support")}</span>
           </div>
           <div className="socials">
-            <a className="facebook" href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">f</a>
-            <a className="youtube" href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube">▶</a>
-            <a className="telegram" href="https://t.me/wedaj_agegnew" target="_blank" rel="noreferrer" aria-label="Contact us on Telegram">➤</a>
+            <LanguageSwitcher />
+            <a className="facebook" href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label={t("Facebook")}>f</a>
+            <a className="youtube" href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label={t("YouTube")}>▶</a>
+            <a className="telegram" href="https://t.me/wedaj_agegnew" target="_blank" rel="noreferrer" aria-label={t("Contact us on Telegram")}>➤</a>
           </div>
         </div>
       </div>
 
       <section className="hero-shell">
         <header className="navbar">
-          <Link className="brand" href="/" aria-label="Biruk Mart home">
+          <Link className="brand" href="/" aria-label={t("Biruk Mart home")}>
             <ShoppingCart className="brand-cart" size={50} strokeWidth={2.7} />
             <span>
               <span className="brand-name"><b>Biruk</b> <strong>Mart</strong></span>
-              <span className="tagline">Shop Smart. Live Better.</span>
+              <span className="tagline">{t("Shop Smart. Live Better.")}</span>
             </span>
           </Link>
 
-          <nav className="nav-pills" aria-label="Main navigation">
-            <Link className="nav-pill active" href="/"><Home size={20} fill="currentColor" />Home</Link>
-            <Link className="nav-pill" href="/about"><CircleUserRound size={19} />About</Link>
-            <button className={`nav-pill ${activePanel === "categories" ? "active" : ""}`} onClick={() => togglePanel("categories")}><Grid2X2 size={19} />Products <ChevronDown size={16} /></button>
-            <Link className="nav-pill" href="/offers"><Tag size={19} />Offers</Link>
-            <button className={`nav-pill ${activePanel === "Contact" ? "active" : ""}`} onClick={() => togglePanel("Contact")}><Mail size={19} />Contact</button>
+          <nav className="nav-pills" aria-label={t("Main navigation")}>
+            <Link className="nav-pill active" href="/"><Home size={20} fill="currentColor" />{t("Home")}</Link>
+            <Link className="nav-pill" href="/about"><CircleUserRound size={19} />{t("About")}</Link>
+            <button className={`nav-pill ${activePanel === "categories" ? "active" : ""}`} onClick={() => togglePanel("categories")}><Grid2X2 size={19} />{t("Products")} <ChevronDown size={16} /></button>
+            <Link className="nav-pill" href="/offers"><Tag size={19} />{t("Offers")}</Link>
+            <button className={`nav-pill ${activePanel === "Contact" ? "active" : ""}`} onClick={() => togglePanel("Contact")}><Mail size={19} />{t("Contact")}</button>
           </nav>
 
-          <button className="mobile-menu-button" onClick={() => togglePanel("mobile-nav")} aria-label="Open navigation menu" aria-expanded={activePanel === "mobile-nav"}>
-            <Grid2X2 size={18} />Menu
+          <button className="mobile-menu-button" onClick={() => togglePanel("mobile-nav")} aria-label={t("Open navigation menu")} aria-expanded={activePanel === "mobile-nav"}>
+            <Grid2X2 size={18} />{t("Menu")}
           </button>
 
           <div className="nav-actions">
@@ -291,7 +294,7 @@ export default function Storefront({ categories, products, currency, deliveryThr
               <label className="search">
                 <Search size={20} />
                 <input
-                  placeholder="Search products..."
+                  placeholder={t("Search products...")}
                   value={search}
                   onChange={(event) => {
                     setSearch(event.target.value);
@@ -305,35 +308,35 @@ export default function Storefront({ categories, products, currency, deliveryThr
                     }
                     if (event.key === "Escape") setActivePanel(null);
                   }}
-                  aria-label="Search products"
+                  aria-label={t("Search products...")}
                 />
               </label>
               {activePanel === "search" && (
                 <div className="search-popover">
-                  <strong>{search ? "Matching products" : "Popular picks"}</strong>
+                  <strong>{search ? t("Matching products") : t("Popular picks")}</strong>
                   {productMatches.map((product) => (
                     <button key={product.id} onClick={() => chooseCategory(product.category)}>
-                      {product.name}<small>{product.category}</small>
+                      {product.name}<small>{t(product.category)}</small>
                     </button>
                   ))}
                   {categoryMatches.map((category) => (
                     <button key={category.id} onClick={() => chooseCategory(category.name)}>
-                      {category.name}<small>{category.productCount} products</small>
+                      {t(category.name)}<small>{category.productCount} {t("products")}</small>
                     </button>
                   ))}
-                  {productMatches.length === 0 && categoryMatches.length === 0 && <p>No matching products.</p>}
+                  {productMatches.length === 0 && categoryMatches.length === 0 && <p>{t("No matching products.")}</p>}
                 </div>
               )}
             </div>
-            <button className="cart-button" aria-label={`Shopping cart, ${cartCount} items`} onClick={() => togglePanel("cart")}>
+            <button className="cart-button" aria-label={`${t("Shopping cart")} (${cartCount})`} onClick={() => togglePanel("cart")}>
               <ShoppingCart size={27} /><span>{cartCount}</span>
             </button>
-            <button className="profile" aria-label="User profile" onClick={() => togglePanel("profile")}><CircleUserRound size={27} fill="white" /></button>
+            <button className="profile" aria-label={t("User profile")} onClick={() => togglePanel("profile")}><CircleUserRound size={27} fill="white" /></button>
           </div>
         </header>
 
         <button className="category-button" onClick={() => togglePanel("categories")} aria-expanded={activePanel === "categories"}>
-          <LayoutGrid size={23} fill="white" />All Categories <ChevronDown size={20} />
+          <LayoutGrid size={23} fill="white" />{t("All Categories")} <ChevronDown size={20} />
         </button>
 
         <div className="hero">
@@ -347,31 +350,31 @@ export default function Storefront({ categories, products, currency, deliveryThr
           />
           <div className="hero-overlay" />
           <div className="hero-copy hero-copy-animate" key={activeSlide}>
-            <h1>{slides[activeSlide].title}</h1>
-            <h2>{slides[activeSlide].description}</h2>
+            <h1>{t(slides[activeSlide].title[0])}<br />{t(slides[activeSlide].title[1])}</h1>
+            <h2>{t(slides[activeSlide].description[0])}<br />{t(slides[activeSlide].description[1])}</h2>
             <div className="trust-row">
-              <span><Globe2 size={27} />CURATED GLOBAL<br />SELECTION</span>
-              <span><Truck size={27} />TEMPERATURE CONTROLLED<br />DELIVERY</span>
-              <span><Hand size={27} />TRUSTED<br />PARTNERSHIPS</span>
+              <span><Globe2 size={27} />{t("CURATED GLOBAL")}<br />{t("SELECTION")}</span>
+              <span><Truck size={27} />{t("TEMPERATURE CONTROLLED")}<br />{t("DELIVERY")}</span>
+              <span><Hand size={27} />{t("TRUSTED")}<br />{t("PARTNERSHIPS")}</span>
             </div>
             <div className="globe">
               <Globe2 size={96} strokeWidth={1} />
             </div>
           </div>
-          <div className="hero-pagination" role="group" aria-label="Hero slides">
+          <div className="hero-pagination" role="group" aria-label={t("Hero slides")}>
             {slides.map((slide, index) => (
               <button
                 key={index}
                 className={index === activeSlide ? "active-dot" : ""}
                 onClick={() => setActiveSlide(index)}
-                aria-label={`Show slide ${index + 1}`}
+                aria-label={t("Show slide {count}", { count: index + 1 })}
                 aria-pressed={index === activeSlide}
               />
             ))}
             <button
               className="hero-autoplay-toggle"
               onClick={() => setIsCarouselPaused((paused) => !paused)}
-              aria-label={isCarouselPaused ? "Resume automatic slides" : "Pause automatic slides"}
+              aria-label={t(isCarouselPaused ? "Resume automatic slides" : "Pause automatic slides")}
               aria-pressed={isCarouselPaused}
             >
               {isCarouselPaused ? <Play size={13} fill="currentColor" /> : <Pause size={13} fill="currentColor" />}
@@ -379,62 +382,62 @@ export default function Storefront({ categories, products, currency, deliveryThr
           </div>
           {selectedCategory && (
             <div className="selection-note" role="status">
-              Browsing: <strong>{selectedCategory}</strong>
-              <button onClick={() => setSelectedCategory("")} aria-label="Clear selected category"><X size={15} /></button>
+              {t("Browsing")}: <strong>{t(selectedCategory)}</strong>
+              <button onClick={() => setSelectedCategory("")} aria-label={t("Clear selected category")}><X size={15} /></button>
             </div>
           )}
         </div>
 
         {activePanel && activePanel !== "cart" && activePanel !== "search" && (
           <div className={`popover ${activePanel === "categories" ? "category-popover" : ""} ${activePanel === "profile" ? "profile-popover" : ""} ${activePanel === "Contact" ? "contact-popover" : ""}`}>
-            <button className="popover-close" onClick={() => setActivePanel(null)} aria-label="Close menu"><X size={18} /></button>
+            <button className="popover-close" onClick={() => setActivePanel(null)} aria-label={t("Close menu")}><X size={18} /></button>
             {activePanel === "mobile-nav" ? (
               <div className="mobile-nav-list">
-                <h3>Navigation</h3>
-                <Link href="/"><Home size={17} />Home</Link>
-                <Link href="/about"><CircleUserRound size={17} />About</Link>
-                <button onClick={() => setActivePanel("categories")}><Grid2X2 size={17} />Products and categories</button>
-                <Link href="/offers"><Tag size={17} />Offers</Link>
-                <button onClick={() => setActivePanel("Contact")}><Mail size={17} />Contact</button>
-                <Link href="/admin/login"><UserRound size={17} />Admin sign in</Link>
+                <h3>{t("Navigation")}</h3>
+                <Link href="/"><Home size={17} />{t("Home")}</Link>
+                <Link href="/about"><CircleUserRound size={17} />{t("About")}</Link>
+                <button onClick={() => setActivePanel("categories")}><Grid2X2 size={17} />{t("Products and categories")}</button>
+                <Link href="/offers"><Tag size={17} />{t("Offers")}</Link>
+                <button onClick={() => setActivePanel("Contact")}><Mail size={17} />{t("Contact")}</button>
+                <Link href="/admin/login"><UserRound size={17} />{t("Admin sign in")}</Link>
               </div>
             ) : activePanel === "categories" ? (
               <>
-                <h3>Shop by category</h3>
+                <h3>{t("Shop by category")}</h3>
                 <div className="category-grid">
                   {categories.map((category) => (
                     <button key={category.id} onClick={() => chooseCategory(category.name)}>
-                      {category.name}<small>{category.productCount}</small>
+                      {t(category.name)}<small>{category.productCount}</small>
                     </button>
                   ))}
                 </div>
               </>
             ) : activePanel === "profile" ? (
               <div className="popover-message">
-                <UserRound size={27} /><h3>Store administration</h3>
-                <p>Sign in to manage products, orders and store settings.</p>
-                <Link className="panel-action" href="/admin/login">Admin sign in <ArrowRight size={15} /></Link>
+                <UserRound size={27} /><h3>{t("Store administration")}</h3>
+                <p>{t("Sign in to manage products, orders and store settings.")}</p>
+                <Link className="panel-action" href="/admin/login">{t("Admin sign in")} <ArrowRight size={15} /></Link>
               </div>
             ) : (
               <div className="popover-message contact-message">
-                <Headphones size={27} /><h3>Choose how to contact us</h3>
-                <p>Pick the channel that works best for you.</p>
+                <Headphones size={27} /><h3>{t("Choose how to contact us")}</h3>
+                <p>{t("Pick the channel that works best for you.")}</p>
                 <div className="contact-options">
-                  <a className="contact-option" href="mailto:temesgengodebo19@gmail.com" aria-label="Email Biruk Mart">
+                  <a className="contact-option" href="mailto:temesgengodebo19@gmail.com" aria-label={t("Contact Biruk Mart")}>
                     <span className="contact-option-icon"><Mail size={18} /></span>
-                    <span className="contact-option-copy"><strong>Email</strong><small>temesgengodebo19@gmail.com</small></span>
+                    <span className="contact-option-copy"><strong>{t("Email")}</strong><small>temesgengodebo19@gmail.com</small></span>
                   </a>
-                  <a className="contact-option" href="https://www.instagram.com/babila34633/" target="_blank" rel="noreferrer" aria-label="Contact Biruk Mart on Instagram">
+                  <a className="contact-option" href="https://www.instagram.com/babila34633/" target="_blank" rel="noreferrer" aria-label={t("Contact Biruk Mart on Instagram")}>
                     <span className="contact-option-icon"><Camera size={18} /></span>
-                    <span className="contact-option-copy"><strong>Instagram</strong><small>@babila34633</small></span>
+                    <span className="contact-option-copy"><strong>{t("Instagram")}</strong><small>@babila34633</small></span>
                   </a>
-                  <a className="contact-option" href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Open Facebook">
+                  <a className="contact-option" href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label={t("Open Facebook")}>
                     <span className="contact-option-icon"><span className="contact-facebook-mark">f</span></span>
-                    <span className="contact-option-copy"><strong>Facebook</strong><small>Open Facebook</small></span>
+                    <span className="contact-option-copy"><strong>{t("Facebook")}</strong><small>{t("Open Facebook")}</small></span>
                   </a>
-                  <a className="contact-option" href="https://t.me/wedaj_agegnew" target="_blank" rel="noreferrer" aria-label="Contact the owner on Telegram">
+                  <a className="contact-option" href="https://t.me/wedaj_agegnew" target="_blank" rel="noreferrer" aria-label={t("Contact the owner on Telegram")}>
                     <span className="contact-option-icon"><Send size={18} /></span>
-                    <span className="contact-option-copy"><strong>Telegram</strong><small>@wedaj_agegnew</small></span>
+                    <span className="contact-option-copy"><strong>{t("Telegram")}</strong><small>@wedaj_agegnew</small></span>
                   </a>
                 </div>
               </div>
@@ -449,34 +452,31 @@ export default function Storefront({ categories, products, currency, deliveryThr
         <OrderTracker />
         <div className="showcase-banner">
           <div className="showcase-copy">
-            <span className="home-eyebrow">One easy place to shop</span>
-            <h2>Everyday essentials for your whole home.</h2>
-            <p>
-              From pantry staples and fresh favorites to personal care, baby needs and pet supplies,
-              find the things your household reaches for—all together at Biruk Mart.
-            </p>
+            <span className="home-eyebrow">{t("One easy place to shop")}</span>
+            <h2>{t("Everyday essentials for your whole home.")}</h2>
+            <p>{t("From pantry staples and fresh favorites to personal care, baby needs and pet supplies, find the things your household reaches for—all together at Biruk Mart.")}</p>
             <div className="showcase-trust">
-              <span><Check size={16} /> 23 easy-to-browse categories</span>
-              <span><Check size={16} /> Useful picks for everyday life</span>
+              <span><Check size={16} /> {t("23 easy-to-browse categories")}</span>
+              <span><Check size={16} /> {t("Useful picks for everyday life")}</span>
             </div>
             <button onClick={() => document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" })}>
-              Explore our categories <ArrowRight size={17} />
+              {t("Explore our categories")} <ArrowRight size={17} />
             </button>
           </div>
           <div className="showcase-photo">
             <Image src="/products-showcase.jpg" alt="A shopping cart filled with fresh groceries and everyday essentials" fill sizes="(max-width: 700px) 100vw, 50vw" priority={false} />
-            <div className="showcase-image-caption"><ShoppingBasket size={19} /> Groceries, home care & more</div>
+            <div className="showcase-image-caption"><ShoppingBasket size={19} /> {t("Groceries, home care & more")}</div>
           </div>
         </div>
 
         <div className="home-section-heading" id="categories">
           <div>
-            <span className="home-eyebrow">Find what you need</span>
-            <h2>Shop by category</h2>
-            <p>Clear categories make it easy to find the right everyday products.</p>
+            <span className="home-eyebrow">{t("Find what you need")}</span>
+            <h2>{t("Shop by category")}</h2>
+            <p>{t("Clear categories make it easy to find the right everyday products.")}</p>
           </div>
           <button className="home-browse-button" onClick={() => { document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" }); setActivePanel("categories"); }}>
-            View all {categories.length} categories <ChevronDown size={17} />
+            {t("View all {count} categories", { count: categories.length })} <ChevronDown size={17} />
           </button>
         </div>
         <div className="home-category-grid">
@@ -497,9 +497,9 @@ export default function Storefront({ categories, products, currency, deliveryThr
                 <span className="home-category-card-top">
                   <span>{String(index + 1).padStart(2, "0")}</span>
                 </span>
-                <strong>{category.name}</strong>
+                <strong>{t(category.name)}</strong>
                 <span className="home-category-card-bottom">
-                  <small>{category.productCount} products</small>
+                  <small>{category.productCount} {t("products")}</small>
                   <ChevronRight size={17} />
                 </span>
               </button>
@@ -509,13 +509,13 @@ export default function Storefront({ categories, products, currency, deliveryThr
 
         <div className="home-featured-heading" id="products">
           <div>
-            <span className="home-eyebrow">{selectedCategory ? "Selected category" : "From our catalog"}</span>
-            <h2>{selectedCategory || "Popular everyday picks"}</h2>
+            <span className="home-eyebrow">{t(selectedCategory ? "Selected category" : "From our catalog")}</span>
+            <h2>{selectedCategory ? t(selectedCategory) : t("Popular everyday picks")}</h2>
           </div>
           {selectedCategory ? (
-            <button className="home-text-button" onClick={() => setSelectedCategory("")}>Show all products <ArrowRight size={17} /></button>
+            <button className="home-text-button" onClick={() => setSelectedCategory("")}>{t("Show all products")} <ArrowRight size={17} /></button>
           ) : (
-            <Link href="/offers">See our current offer <Tag size={17} /></Link>
+            <Link href="/offers">{t("See our current offer")} <Tag size={17} /></Link>
           )}
         </div>
         {visibleProducts.length ? (
@@ -534,33 +534,33 @@ export default function Storefront({ categories, products, currency, deliveryThr
                   ) : (
                     <ProductArtwork name={product.name} category={product.category} />
                   )}
-                  {product.stock === 0 && <span className="stock-tag">Out of stock</span>}
+                  {product.stock === 0 && <span className="stock-tag">{t("Out of stock")}</span>}
                 </div>
                 <div className="home-product-info">
-                  <span>{product.category}</span>
+                  <span>{t(product.category)}</span>
                   <h3>{product.name}</h3>
-                  <p>{product.description || "A handy pick for everyday life."}</p>
+                  <p>{t(product.description || "A handy pick for everyday life.")}</p>
                   <div className="home-product-buy">
                     <strong>{formatMoney(product.price, currency)}</strong>
-                    <button onClick={() => addToCart(product)} disabled={product.stock < 1} aria-label={`Add ${product.name} to cart`}>
-                      <Plus size={16} /> Add
+                    <button onClick={() => addToCart(product)} disabled={product.stock < 1} aria-label={t("Add {name} to cart", { name: product.name })}>
+                      <Plus size={16} /> {t("Add")}
                     </button>
                   </div>
                   <small className={`stock-copy ${product.stock > 0 ? "in-stock" : "out-of-stock"}`}>
-                    {product.stock > 0 ? `${product.stock} available` : "Currently unavailable"}
+                    {product.stock > 0 ? t("{count} available", { count: product.stock }) : t("Currently unavailable")}
                   </small>
                 </div>
               </article>
             ))}
           </div>
         ) : (
-          <p className="home-empty">There are no products in this category yet.</p>
+          <p className="home-empty">{t("There are no products in this category yet.")}</p>
         )}
       </section>
 
       <footer className="home-footer">
-        <span>Biruk Mart <b>·</b> Shop Smart. Live Better.</span>
-        <div><Link href="/about">About</Link><Link href="/offers">Offers</Link><a href="#categories">Shop categories</a></div>
+        <span>Biruk Mart <b>·</b> {t("Shop Smart. Live Better.")}</span>
+        <div><Link href="/about">{t("About")}</Link><Link href="/offers">{t("Offers")}</Link><a href="#categories">{t("Shop categories")}</a></div>
       </footer>
 
       {activePanel === "cart" && (
@@ -569,29 +569,29 @@ export default function Storefront({ categories, products, currency, deliveryThr
         }}>
           <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title">
             <header className="cart-drawer-header">
-              <div><span className="home-eyebrow">Your basket</span><h2 id="cart-title">Shopping cart <small>({cartCount})</small></h2></div>
-              <button className="cart-close" onClick={() => setActivePanel(null)} aria-label="Close cart"><X size={21} /></button>
+              <div><span className="home-eyebrow">{t("Your basket")}</span><h2 id="cart-title">{t("Shopping cart")} <small>({cartCount})</small></h2></div>
+              <button className="cart-close" onClick={() => setActivePanel(null)} aria-label={t("Close cart")}><X size={21} /></button>
             </header>
 
             {orderConfirmation ? (
               <div className="order-success">
                 <span><Check size={28} /></span>
-                <h3>Thank you for your order!</h3>
-                <p>Order #{orderConfirmation.orderId.slice(-8).toUpperCase()} is ready for payment. Save this 8-character number and enter it in Track your order on the home page to see approval and delivery updates. Use your private order page below for payment and receipt actions.</p>
+                <h3>{t("Thank you for your order!")}</h3>
+                <p>{t("Order #{number} is ready for payment. Save this 8-character number and enter it in Track your order on the home page to see approval and delivery updates. Use your private order page below for payment and receipt actions.", { number: orderConfirmation.orderId.slice(-8).toUpperCase() })}</p>
                 <Link className="checkout-button" href={`/orders/${orderConfirmation.accessToken}`} onClick={() => { setOrderConfirmation(null); setActivePanel(null); }}>
-                  View order and payment steps <ArrowRight size={17} />
+                  {t("View order and payment steps")} <ArrowRight size={17} />
                 </Link>
               </div>
             ) : (
               <>
                 <div className="delivery-progress">
                   {freeDeliveryUnlocked ? (
-                    <p><Check size={17} /> You unlocked <strong>free delivery</strong>!</p>
+                    <p><Check size={17} /> {t("You unlocked free delivery!")}</p>
                   ) : (
-                    <p>Add <strong>{formatMoney(remainingForFreeDelivery, currency)}</strong> more to get free delivery.</p>
+                    <p>{t("Add {amount} more to get free delivery.", { amount: formatMoney(remainingForFreeDelivery, currency) })}</p>
                   )}
                   <div><span style={{ width: `${Math.min(100, subtotal / Math.max(1, deliveryThreshold) * 100)}%` }} /></div>
-                  <small>Free delivery on orders of {formatMoney(deliveryThreshold, currency)} or more</small>
+                  <small>{t("Free delivery on orders of {amount} or more", { amount: formatMoney(deliveryThreshold, currency) })}</small>
                 </div>
 
                 <div className="cart-items">
@@ -603,40 +603,40 @@ export default function Storefront({ categories, products, currency, deliveryThr
                         <h3>{product.name}</h3>
                         <strong>{formatMoney(product.price * quantity, currency)}</strong>
                         <div className="quantity-control">
-                          <button onClick={() => changeQuantity(product.id, -1)} aria-label={`Decrease ${product.name} quantity`}><Minus size={14} /></button>
+                          <button onClick={() => changeQuantity(product.id, -1)} aria-label={t("Decrease {name} quantity", { name: product.name })}><Minus size={14} /></button>
                           <span>{quantity}</span>
-                          <button onClick={() => changeQuantity(product.id, 1)} aria-label={`Increase ${product.name} quantity`}><Plus size={14} /></button>
-                          <button className="remove-line" onClick={() => persistCart(cartItems.filter((line) => line.productId !== product.id))} aria-label={`Remove ${product.name}`}><Trash2 size={15} />Remove</button>
+                          <button onClick={() => changeQuantity(product.id, 1)} aria-label={t("Increase {name} quantity", { name: product.name })}><Plus size={14} /></button>
+                          <button className="remove-line" onClick={() => persistCart(cartItems.filter((line) => line.productId !== product.id))} aria-label={`${t("Remove")} ${product.name}`}><Trash2 size={15} />{t("Remove")}</button>
                         </div>
                       </div>
                     </article>
                   )) : (
                     <div className="cart-empty">
                       <ShoppingCart size={38} />
-                      <h3>Your cart is waiting</h3>
-                      <p>Add a few everyday essentials and they’ll show up here.</p>
-                      <button onClick={() => { setActivePanel(null); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>Browse products</button>
+                      <h3>{t("Your cart is waiting")}</h3>
+                      <p>{t("Add a few everyday essentials and they’ll show up here.")}</p>
+                      <button onClick={() => { setActivePanel(null); document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }); }}>{t("Browse products")}</button>
                     </div>
                   )}
                 </div>
 
                 {cartLines.length > 0 && (
                   <div className="cart-bottom">
-                    <div className="cart-subtotal"><span>Subtotal</span><strong>{formatMoney(subtotal, currency)}</strong></div>
-                    <small>Delivery offer is applied when your subtotal reaches {formatMoney(deliveryThreshold, currency)}.</small>
+                    <div className="cart-subtotal"><span>{t("Subtotal")}</span><strong>{formatMoney(subtotal, currency)}</strong></div>
+                    <small>{t("Delivery offer is applied when your subtotal reaches {amount}.", { amount: formatMoney(deliveryThreshold, currency) })}</small>
                     {!checkoutOpen ? (
-                      <button className="checkout-button" onClick={() => { setCheckoutOpen(true); setCheckoutError(""); }}>Continue to checkout <ArrowRight size={18} /></button>
+                      <button className="checkout-button" onClick={() => { setCheckoutOpen(true); setCheckoutError(""); }}>{t("Continue to checkout")} <ArrowRight size={18} /></button>
                     ) : (
                       <form className="checkout-form" onSubmit={submitOrder}>
-                        <h3>Delivery details</h3>
-                        <label>Full name<input name="customer" required maxLength={100} autoComplete="name" /></label>
-                        <label>Phone number <small>Optional</small><input name="phone" type="tel" maxLength={30} autoComplete="tel" /></label>
-                        <label>Delivery address<textarea name="address" required maxLength={500} autoComplete="street-address" rows={2} /></label>
+                        <h3>{t("Delivery details")}</h3>
+                        <label>{t("Full name")}<input name="customer" required maxLength={100} autoComplete="name" /></label>
+                        <label>{t("Phone number")} <small>{t("Optional")}</small><input name="phone" type="tel" maxLength={30} autoComplete="tel" /></label>
+                        <label>{t("Delivery address")}<textarea name="address" required maxLength={500} autoComplete="street-address" rows={2} /></label>
                         {checkoutError && <p className="checkout-error" role="alert">{checkoutError}</p>}
                         <button className="checkout-button" type="submit" disabled={isPending}>
-                          {isPending ? "Submitting order..." : "Place order"}
+                          {isPending ? t("Submitting order...") : t("Place order")}
                         </button>
-                        <p className="payment-note">After placing your order, choose bank transfer or Telebirr on your private order page and upload your receipt screenshot. The store approves orders after verifying payment.</p>
+                        <p className="payment-note">{t("After placing your order, choose bank transfer or Telebirr on your private order page and upload your receipt screenshot. The store approves orders after verifying payment.")}</p>
                       </form>
                     )}
                   </div>

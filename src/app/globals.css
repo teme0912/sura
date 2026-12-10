@@ -4,6 +4,7 @@
 :root { --navy:#0b2265; --orange:#f97316; }
 html, body { width:100%; min-height:100%; margin:0; overflow-x:hidden; }
 body { background:#f7f9fc; color:var(--navy); font-family:Arial,Helvetica,sans-serif; }
+html[lang="am"] body { font-family:"Noto Sans Ethiopic","Nyala",Arial,Helvetica,sans-serif; }
 button, a, input { font:inherit; }
 button, a { -webkit-tap-highlight-color:transparent; }
 button { cursor:pointer; }
@@ -16,6 +17,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid #
 .utility-left i { width:1px; height:22px; background:#879bd1; }
 .socials { display:flex; align-items:center; gap:22px; }
 .socials a { color:white; text-decoration:none; }
+.language-switcher { min-height:32px;padding:5px 11px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font-size:12px;font-weight:800;white-space:nowrap;transition:background .15s,color .15s; }.language-switcher:hover { background:#ffffff20; }.about-header-actions,.customer-order-header-actions { display:flex;align-items:center;gap:14px; }.about-header-actions .language-switcher,.customer-order-header-actions .language-switcher { border-color:#dbe4f1;color:#173478; }.about-header-actions .language-switcher:hover,.customer-order-header-actions .language-switcher:hover { background:#edf4ff; }
 .facebook { width:20px;height:20px;border:2px solid white;border-radius:50%;display:grid;place-items:center;font-family:Georgia;font-weight:bold;font-size:16px;line-height:1 }
 .youtube { font-size:17px;letter-spacing:-3px }
 .telegram { font-size:20px; transform:rotate(-35deg); }
@@ -517,7 +519,10 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid #
 @media(max-width:600px) {
   .offers-page .about-header { height:auto;min-height:66px;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px; }
   .offers-page .about-brand { grid-column:1;grid-row:1; }
-  .offers-page .about-back { grid-column:2;grid-row:1;white-space:nowrap; }
+  .offers-page .about-header-actions { grid-column:2;grid-row:1;gap:5px; }
+  .offers-page .about-header-actions .language-switcher { min-height:30px;padding:4px 7px;font-size:11px; }
+  .offers-page .about-header-actions .about-back { font-size:11px;white-space:nowrap; }
+  .about-header-actions { gap:8px; }
   .secondary-nav { gap:0; }
   .secondary-nav a { padding:8px 9px;font-size:12px; }
   .offers-page .secondary-nav { grid-column:1/-1;grid-row:2;justify-content:center; }
@@ -710,6 +715,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid #
 @media(max-width:420px) {
   .order-tracker-activity { grid-template-columns:1fr; }
   .customer-order-header { gap:8px; }
+  .customer-order-header-actions { gap:7px; }
   .customer-order-header .admin-brand>span:last-child { font-size:18px; }
   .customer-back-link { gap:4px;font-size:11px;white-space:nowrap; }
   .payment-method-card { padding:14px; }
